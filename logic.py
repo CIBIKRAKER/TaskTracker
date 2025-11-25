@@ -9,16 +9,14 @@ class LogicTask:
         self.tasks_list = []
 
     def add_tasks(self, task:task.Task):
-        self.tasks_list.append(task)
-
-        
         if os.path.exists("tasks.json"):
             try:
                 with open("tasks.json", "r") as f:
                         self.tasks_list = json.load(f)
             except json.JSONDecodeError:
                 self.tasks_list = []
-
+        else:
+            self.tasks_list = []
         if self.tasks_list:
             max_id = max(task["id"] for task in self.tasks_list)
             new_id = max_id + 1

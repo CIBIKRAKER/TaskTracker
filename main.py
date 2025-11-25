@@ -4,16 +4,18 @@ import task
 import logic
 import datetime 
 
-
-
-def main():
-
-    print("---Welcome to the Task Tracker---\n")
+def show_menu():
     print("1. Create a new task!")
     print("2. Update an existing Task!")
     print("3. Delete a Task!")
     print("4. See your Tasks!")
     print("5. Exit!")
+
+def main():
+
+    print("---Welcome to the Task Tracker---\n")
+    
+    show_menu()
 
     logic_task = logic.LogicTask()
 
@@ -29,13 +31,19 @@ def main():
     taskFinished:bool
     
     while True:
-
-        userInput = input("Please enter a number between 1-5 to proceed: ")
+        try:
+            userInput = input("Please enter a number between 1-5 to proceed: ")
+        except ValueError:
+            print("Invalid input. Please enter a number between 1-5.") 
+            continue
         print("----------------------------------------")
 
         if userInput == '1':
-
-            description = input("Enter task description: ")
+            try:
+                description = input("Enter task description: ")
+            except ValueError:
+                print("Invalid input. Please enter a valid task description.") 
+                continue
             new_task = task.Task(description)
 
             logic_task.add_tasks(new_task)
@@ -45,39 +53,50 @@ def main():
         if userInput == '2':
             print("Updating an existing Task")
 
-            task_id = int(input("Enter the Task ID to update: "))
-
-            current_task = next((task for task in logic_task.tasks_list if task["id"] == task_id), None)
-
-            changeDescription = input("Do you want to change the description: ").lower()
-
-
-
-            if(changeDescription == "yes"):
-                new_description = input("Enter the new description: ")
-            else:
-                
-                new_description = current_task["description"] 
+            try:
+                task_id = int(input("Enter the Task ID to update: "))
                 
 
-            taskFinished_input = input("Is the task finished? (yes/no): ").lower()
+                current_task = next((task for task in logic_task.tasks_list if task["id"] == task_id), None)
 
-            if taskFinished_input == 'yes':
-                taskFinished = True
-            else:
-                taskFinished = False
+                if current_task is None:
+                    print(f"No task found with ID {task_id}.")
+                    continue
 
-            updatedAt = datetime.datetime.now()
+                changeDescription = input("Do you want to change the description: ").lower()
 
-            
 
+
+                if(changeDescription == "yes"):
+                    new_description = input("Enter the new description: ")
+                else:
+                    
+                    new_description = current_task["description"] 
+                    
+
+                taskFinished_input = input("Is the task finished? (yes/no): ").lower()
+
+                if taskFinished_input == 'yes':
+                    taskFinished = True
+                else:
+                    taskFinished = False
+
+                updatedAt = datetime.datetime.now()
+            except ValueError:
+                print("Invalid input. Please enter valid data.") 
+                continue
             logic_task.update_tasks(task_id, updatedAt, new_description, taskFinished)
 
             print("\nTask updated successfully!")
 
         if userInput == '3':
-            print("Deleting a Task")
-            task_id = int(input("Enter the Task ID to delete: "))
+            try:
+                print("Deleting a Task")
+                task_id = int(input("Enter the Task ID to delete: "))
+            except ValueError:
+                print("Invalid input. Please enter a valid Task ID.") 
+                continue
+
             logic_task.delete_tasks(task_id)
             print("\nTask deleted successfully!")
             print("\nDisplaying all Tasks\n")
@@ -88,12 +107,7 @@ def main():
         if userInput == '5':
             break
         print("----------------------------------------")
-        print("\n---Welcome to the Task Tracker---\n")
-        print("1. Create a new task!")
-        print("2. Update an existing Task!")
-        print("3. Delete a Task!")
-        print("4. See your Tasks!")
-        print("5. Exit!")
+        show_menu()
    
 if __name__ == "__main__":
     main()
